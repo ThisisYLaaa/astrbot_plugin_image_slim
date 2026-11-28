@@ -46,7 +46,7 @@ from urllib.parse import urlparse
 import httpx
 
 DEFAULT_API_BASE = "https://api.deepseek.com"
-DEFAULT_PROVIDERS = ("ds-mine",)
+DEFAULT_PROVIDERS = ("my-deepseek",)
 DEFAULT_MODELS = ("deepseek-flash",)
 DEFAULT_PURPOSE = "user_data"
 """``purpose`` 只有 user_data / text_recognition / rich_layout_recognition 合法。"""
@@ -497,8 +497,8 @@ class FilesApiPilot:
         model = identity.model.strip()
 
         # AstrBot 的 provider_config["id"] 是复合形式 "<source>/<model>"
-        # （例：ds-mine/deepseek-flash、强强/deepseek-v4.1-flash），而白名单一般
-        # 只写 source 名。复合写法与 source 名两种都要认，否则永远匹配不上。
+        # （例：my-deepseek/deepseek-flash），而白名单一般只写 source 名。
+        # 复合写法与 source 名两种都要认，否则永远匹配不上。
         provider_ids = {provider_id}
         if "/" in provider_id:
             source_id = provider_id.split("/", 1)[0].strip()

@@ -75,7 +75,7 @@ class UploadSpy:
 class FakeProvider:
     def __init__(
         self,
-        provider_id: str = "ds-mine",
+        provider_id: str = "my-deepseek",
         model: str = "deepseek-flash",
         api_base: str = "https://api.deepseek.com",
         api_key: str = "sk-provider",
@@ -144,14 +144,14 @@ class AllowlistTest(PilotTestCase):
         self.assertIn("当前 provider 不支持 Files API", self.log.warnings[0])
 
     def test_composite_provider_id_matches_source(self):
-        """2026-11-29 生产实测踩到：provider_config["id"] 是 "ds-mine/deepseek-flash"，
-        而白名单只写 ds-mine → 精确匹配必然失败。复合 id 的 source 段也要认。"""
+        """2026-11-29 生产实测踩到：provider_config["id"] 是 "my-deepseek/deepseek-flash"，
+        而白名单只写 my-deepseek → 精确匹配必然失败。复合 id 的 source 段也要认。"""
         spy = UploadSpy()
         pilot = self.make_pilot(spy)
 
         out, stats = asyncio.run(
             pilot.convert_messages(
-                FakeProvider(provider_id="ds-mine/deepseek-flash"), image_messages()
+                FakeProvider(provider_id="my-deepseek/deepseek-flash"), image_messages()
             )
         )
 
@@ -160,13 +160,13 @@ class AllowlistTest(PilotTestCase):
         self.assertEqual(self.log.warnings, [])
 
     def test_composite_provider_id_other_source_is_skipped(self):
-        """ch26 那条链路的复合 id 不能被 ds-mine 白名单误放行。"""
+        """别的 source 的复合 id 不能被白名单误放行。"""
         spy = UploadSpy()
         pilot = self.make_pilot(spy)
 
         out, stats = asyncio.run(
             pilot.convert_messages(
-                FakeProvider(provider_id="强强/deepseek-v4.1-flash", model="deepseek-v4.1-flash"),
+                FakeProvider(provider_id="other-provider/deepseek-v4.1-flash", model="deepseek-v4.1-flash"),
                 image_messages(),
             )
         )
@@ -193,7 +193,7 @@ class AllowlistTest(PilotTestCase):
         spy = UploadSpy()
         pilot = self.make_pilot(spy)
         provider = FakeProvider(
-            provider_id="ds-mine", api_base="https://ch26.wb-proxy.example.com"
+            provider_id="my-deepseek", api_base="https://relay.example.com"
         )
 
         out, stats = asyncio.run(pilot.convert_messages(provider, image_messages()))
@@ -446,7 +446,7 @@ class HelpersTest(PilotTestCase):
 
     def test_provider_identity_from_fake_provider(self):
         identity = provider_identity(FakeProvider())
-        self.assertEqual(identity.provider_id, "ds-mine")
+        self.assertEqual(identity.provider_id, "my-deepseek")
         self.assertEqual(identity.model, "deepseek-flash")
         self.assertEqual(identity.api_host, "api.deepseek.com")
         self.assertEqual(identity.api_key, "sk-provider")
@@ -460,14 +460,14 @@ class HelpersTest(PilotTestCase):
     def test_settings_defaults_and_string_lists(self):
         settings = FilesApiSettings.from_config({})
         self.assertFalse(settings.enabled)
-        self.assertEqual(settings.provider_allowlist, ("ds-mine",))
+        self.assertEqual(settings.provider_allowlist, ("my-deepseek",))
         self.assertEqual(settings.model_allowlist, ("deepseek-flash",))
         self.assertEqual(settings.api_base, "https://api.deepseek.com")
 
         parsed = FilesApiSettings.from_config(
-            {"provider_allowlist": "ds-mine, ds-backup", "model_allowlist": ["a", "b"]}
+            {"provider_allowlist": "my-deepseek, ds-backup", "model_allowlist": ["a", "b"]}
         )
-        self.assertEqual(parsed.provider_allowlist, ("ds-mine", "ds-backup"))
+        self.assertEqual(parsed.provider_allowlist, ("my-deepseek", "ds-backup"))
         self.assertEqual(parsed.model_allowlist, ("a", "b"))
 
     def test_ttl_days_is_user_configurable_and_clamped(self):
@@ -718,7 +718,7 @@ class PipelineIntegrationTest(PilotTestCase):
         provider = self.provider_cls.__new__(self.provider_cls)
         provider.model_name = "deepseek-flash"
         provider.provider_config = {
-            "id": "ds-mine",
+            "id": "my-deepseek",
             "api_base": "https://api.deepseek.com",
         }
         return provider

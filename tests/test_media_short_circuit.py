@@ -26,6 +26,14 @@ BACKUP = os.path.join(
     "media_utils.py.bak-imgslim",
 )
 
+if not os.path.exists(BACKUP):
+    # 干净安装的 AstrBot core 没有打过 data: 短路补丁，也就没有对照基线。
+    # 这不是插件坏了，而是本模块的前提不存在 —— 直接跳过，不要报错。
+    raise unittest.SkipTest(
+        "需要打过 data: 短路补丁的 AstrBot core（同目录 media_utils.py.bak-imgslim 作对照基线）；"
+        "当前 core 没有该补丁，跳过本模块"
+    )
+
 
 def _load_legacy_module():
     """把改动前的备份当独立模块加载，用来做等价性对照。"""

@@ -53,7 +53,7 @@
     "description": "═══ Files API 试点（默认关闭，仅 DeepSeek 官方账号有效）═══",
     "type": "object",
     "default": {},
-    "hint": "把图片先传到 DeepSeek Files API，请求里只带 {\"type\":\"file\",\"file_id\":\"file-api-…\"}。file_id 是账号级的：只对 provider 指向 api.deepseek.com 且 model 在白名单里的调用有效，对 ch26（new-api→wb-proxy→workbuddy）会静默丢图，因此白名单外一律硬性跳过。默认关闭；上传失败一律回退 base64。",
+    "hint": "把图片先传到 DeepSeek Files API，请求里只带 {\"type\":\"file\",\"file_id\":\"file-api-…\"}。file_id 是账号级的：只对 provider 指向 api.deepseek.com 且 model 在白名单里的调用有效；经过中转/代理的链路可能 HTTP 200 但静默丢图，因此白名单外一律硬性跳过。默认关闭；上传失败一律回退 base64。",
     "items": {
       "enabled": {
         "description": "启用 Files API 试点",
@@ -64,8 +64,8 @@
       "provider_allowlist": {
         "description": "允许的 provider id（白名单）",
         "type": "list",
-        "hint": "按 provider 配置里的 id 精确匹配（大小写不敏感，可写 * 通配）。不在名单里的 provider 一律走原逻辑，只告警一次。默认 ds-mine。",
-        "default": ["ds-mine"]
+        "hint": "按 provider 配置里的 id 精确匹配（大小写不敏感，可写 * 通配）。不在名单里的 provider 一律走原逻辑，只告警一次。填你自己的 provider id，例如 my-deepseek。",
+        "default": ["my-deepseek"]
       },
       "model_allowlist": {
         "description": "允许的模型名（白名单）",

@@ -7,11 +7,18 @@ import asyncio
 import unittest
 
 import astrbot.core.provider.sources.openai_source as openai_source
-from astrbot.core.provider.sources.openai_source import (
-    ProviderOpenAIOfficial,
-    _DataUrlLRU,
-    _IMAGE_DATA_URL_CACHE,
-)
+
+try:
+    from astrbot.core.provider.sources.openai_source import (
+        ProviderOpenAIOfficial,
+        _DataUrlLRU,
+        _IMAGE_DATA_URL_CACHE,
+    )
+except ImportError as _exc:  # 干净安装的 core 没有这个 LRU 补丁
+    raise unittest.SkipTest(
+        "需要打过 data URL LRU 补丁的 AstrBot core（缺少 _DataUrlLRU/_IMAGE_DATA_URL_CACHE）；"
+        f"跳过本模块：{_exc}"
+    ) from None
 
 from ._fixtures import astrbot_root, make_png, to_data_uri
 

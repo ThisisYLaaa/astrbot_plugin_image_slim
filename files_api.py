@@ -3,7 +3,7 @@
 
 **默认关闭**，且只在「provider 指向 ``api.deepseek.com`` + model 在白名单里」时
 才会真的发请求。原因：``file_id`` 是**账号级**的 —— 只有把 chat 请求也打到同一个
-DeepSeek 账号才认。对 ch26（new-api → wb-proxy → workbuddy）那条链路，
+DeepSeek 账号才认。经过第三方中转/代理的链路，
 ``file_id`` 会被静默丢掉（HTTP 200 但模型看不到图），所以必须硬性跳过。
 
 实测事实（不要再猜）
@@ -22,7 +22,7 @@ DeepSeek 账号才认。对 ch26（new-api → wb-proxy → workbuddy）那条�
 2. provider id 不在白名单 → 原逻辑 + 「当前 provider 不支持 Files API，已跳过」告警一次；
 3. model 不在白名单 → 同上；
 4. provider 的 api_base / 试点 api_base 的 host 不是 ``api.deepseek.com`` → 同上（硬校验，
-   防止 ch26 静默丢图）；
+   防止中转链路静默丢图）；
 5. 全过 → 逐张图查缓存 / 上传，单个失败只影响那一张（fail-open 回退 base64）。
 
 本模块不 import AstrBot，只依赖 httpx + 标准库，方便单测。

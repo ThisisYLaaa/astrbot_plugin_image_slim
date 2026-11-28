@@ -134,7 +134,7 @@ class AllowlistTest(PilotTestCase):
         messages = image_messages()
 
         out, stats = asyncio.run(
-            pilot.convert_messages(FakeProvider(provider_id="ch26"), messages)
+            pilot.convert_messages(FakeProvider(provider_id="relay"), messages)
         )
 
         self.assertEqual(spy.calls, [])
@@ -189,7 +189,7 @@ class AllowlistTest(PilotTestCase):
         self.assertEqual(len(self.log.warnings), 1)
 
     def test_provider_api_base_not_deepseek_is_a_hard_skip(self):
-        """ch26 那种链路：白名单命中也不能发，否则 file_id 静默丢图。"""
+        """中转链路：白名单命中也不能发，否则 file_id 静默丢图。"""
         spy = UploadSpy()
         pilot = self.make_pilot(spy)
         provider = FakeProvider(
@@ -204,7 +204,7 @@ class AllowlistTest(PilotTestCase):
 
     def test_pilot_api_base_not_deepseek_is_a_hard_skip(self):
         spy = UploadSpy()
-        pilot = self.make_pilot(spy, api_base="https://ch26.example.com")
+        pilot = self.make_pilot(spy, api_base="https://relay.example.com")
 
         out, stats = asyncio.run(pilot.convert_messages(FakeProvider(), image_messages()))
 
@@ -228,7 +228,7 @@ class AllowlistTest(PilotTestCase):
 
         for _ in range(3):
             asyncio.run(
-                pilot.convert_messages(FakeProvider(provider_id="ch26"), image_messages())
+                pilot.convert_messages(FakeProvider(provider_id="relay"), image_messages())
             )
 
         self.assertEqual(len(self.log.warnings), 1)

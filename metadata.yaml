@@ -1,0 +1,21 @@
+name: astrbot_plugin_image_slim
+display_name: Image Slim（发送侧旧图降级）
+short_desc: 历史里的旧图不再整块重发，只保留最近 K 条消息里的图片
+desc: >-
+  发送侧旧图降级：在 provider 准备请求体时，把「最近 K 条消息以外」的图片块
+  换成一行文本占位（默认 [图片已省略]），默认只保留本轮消息里的图。历史图片仍然
+  原样保存在数据库里，只是不再每轮随请求体重发 —— 请求体从几十 MB 降到几 MB，
+  同时省掉这些图片每轮的「解码→写临时文件→读回→再编码」开销。
+  只在 provider 的 payload 深拷贝上操作，绝不修改 req.contexts（不会破坏历史）。
+  钩子装在 ProviderOpenAIOfficial._materialize_context_image_parts 与
+  _prepare_chat_payload 上，chat-completions 与 responses 两条链路都覆盖；
+  停用插件即还原原生行为。
+version: v1.0.0
+author: AstrBot User
+repo: ""
+astrbot_version: ">=4.29.0"
+support_platforms:
+  - aiocqhttp
+  - telegram
+  - discord
+  - webchat

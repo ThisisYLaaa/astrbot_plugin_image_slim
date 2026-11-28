@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 本地备份
+*.bak
+*.bak_*
+*.bak-*
+
+# 环境
+.env
+.venv/
+venv/
+
+# 插件运行期缓存（files_api_cache.json 等）
+data/
+
+# 系统
+.DS_Store
+Thumbs.db

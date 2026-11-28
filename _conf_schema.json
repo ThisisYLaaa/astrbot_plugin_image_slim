@@ -1,0 +1,102 @@
+{
+  "enabled": {
+    "description": "启用旧图降级",
+    "type": "bool",
+    "hint": "关掉后每轮请求照旧带上全部历史图片（等于回到原生行为）。停用插件同样会还原。",
+    "default": true
+  },
+  "keep_recent_messages": {
+    "description": "保留图片的消息条数（从最新一条往前数）",
+    "type": "int",
+    "hint": "1 = 只保留最后一条消息里的图（推荐，即本轮用户消息）；0 = 全部剥离（连本轮刚发的图也不发）；N = 保留最后 N 条消息里的图。按消息条数算，不按 token 估算。",
+    "default": 1,
+    "min": 0,
+    "max": 50
+  },
+  "placeholder_text": {
+    "description": "占位文本",
+    "type": "string",
+    "hint": "替换掉图片块的那行字。默认 [图片已省略]。模型靠它知道「这里原来有张图」。",
+    "default": "[图片已省略]"
+  },
+  "include_digest": {
+    "description": "占位里带 sha256 前 8 位",
+    "type": "bool",
+    "hint": "便于在日志/回复里对照是哪张图（对引用串取哈希，同一张图每轮稳定）。",
+    "default": true
+  },
+  "include_size": {
+    "description": "占位里带图片大小",
+    "type": "bool",
+    "hint": "形如 [图片已省略] (image/png, 2.3MB)。只从 data URI 头部估算，不真的解码。",
+    "default": false
+  },
+  "include_source": {
+    "description": "占位里带来源提示",
+    "type": "bool",
+    "hint": "带上 http URL / 本地路径 / data URI 头（截断到 120 字符，不含 base64 正文）。排障时开。",
+    "default": false
+  },
+  "dry_run": {
+    "description": "试运行（只统计不替换）",
+    "type": "bool",
+    "hint": "打开后日志里能看到「本来会剥掉几张、省多少字节」，但请求仍然带全图。用来先评估影响面。",
+    "default": false
+  },
+  "log_summary": {
+    "description": "每次剥离打一行汇总日志",
+    "type": "bool",
+    "hint": "形如 [imgslim] model=deepseek-chat messages=12 images=3 stripped=2 kept=1 saved=4.7MB。生产验证就靠它。",
+    "default": true
+  },
+  "files_api": {
+    "description": "═══ Files API 试点（默认关闭，仅 DeepSeek 官方账号有效）═══",
+    "type": "object",
+    "default": {},
+    "hint": "把图片先传到 DeepSeek Files API，请求里只带 {\"type\":\"file\",\"file_id\":\"file-api-…\"}。file_id 是账号级的：只对 provider 指向 api.deepseek.com 且 model 在白名单里的调用有效，对 ch26（new-api→wb-proxy→workbuddy）会静默丢图，因此白名单外一律硬性跳过。默认关闭；上传失败一律回退 base64。",
+    "items": {
+      "enabled": {
+        "description": "启用 Files API 试点",
+        "type": "bool",
+        "hint": "打开前请确认 provider 的 api_base 是 https://api.deepseek.com，且 model 是 deepseek-flash（或改下面的白名单）。",
+        "default": false
+      },
+      "provider_allowlist": {
+        "description": "允许的 provider id（白名单）",
+        "type": "list",
+        "hint": "按 provider 配置里的 id 精确匹配（大小写不敏感，可写 * 通配）。不在名单里的 provider 一律走原逻辑，只告警一次。默认 ds-mine。",
+        "default": ["ds-mine"]
+      },
+      "model_allowlist": {
+        "description": "允许的模型名（白名单）",
+        "type": "list",
+        "hint": "按 provider.get_model() 精确匹配（大小写不敏感，可写 * 通配）。默认 deepseek-flash。",
+        "default": ["deepseek-flash"]
+      },
+      "api_base": {
+        "description": "Files API 端点",
+        "type": "string",
+        "hint": "默认 https://api.deepseek.com —— 上传也必须打到同一个账号，否则 file_id 无效（这里填非 deepseek 域名会被硬性跳过）。",
+        "default": "https://api.deepseek.com"
+      },
+      "api_key_ref": {
+        "description": "上传用的 API key",
+        "type": "string",
+        "hint": "留空 = 用 provider 自己的 key（推荐）。也可以直接填 sk-…（会落盘到插件配置里，注意泄露风险）。",
+        "default": ""
+      },
+      "cache_path": {
+        "description": "file_id 缓存文件",
+        "type": "string",
+        "hint": "sha256(图片字节)→file_id 的落盘缓存；缓存寿命与下面的『文件保质期』一致。留空 = 插件目录下的 data/files_api_cache.json。",
+        "default": ""
+      },
+      "ttl_days": {
+        "description": "文件保质期（天）",
+        "type": "float",
+        "hint": "默认 3 天。官方只接受 1 小时~30 天，超出会被自动夹紧（写 0 或负数回落默认 3 天）。到期由**服务端自动删除**，同时本地 file_id 缓存一起失效并重新上传。想省钱就调小（如 1 天），想让模型能翻旧图就调大（最大 30 天）。",
+        "default": 3.0
+      }
+    }
+  }
+}

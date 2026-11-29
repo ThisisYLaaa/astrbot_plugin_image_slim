@@ -106,25 +106,11 @@ Responses 链路（`openai_responses_source.py:286`）调的是**同一个基类
    升级会覆盖掉，需要重新应用（基线备份名按你自己的来，通常是对应文件旁的
    `*.bak-*`，不能跨版本直接盖）。
 
-## 8. 测试
+## 8. 测试（不随仓库发布）
 
-```powershell
-cd "<ASTRBOT_DIR>\Astrbot_Env\<env_name>\data\plugins\astrbot_plugin_image_slim"
-$env:ASTRBOT_APP_PATH = "<ASTRBOT_DIR>\backend\app"
-& "<ASTRBOT_DIR>\backend\python\python.exe" -m unittest discover -v
-```
+测试脚本只在作者本地保留，**本仓库不含 `tests/`** —— clone 下来没有测试目录是正常的，插件运行不依赖它。
 
-* `tests/test_image_slim_core.py` —— 占位范围 / tool 配对 / 空 content / 入参不变；
-* `tests/test_media_short_circuit.py` —— `data:` 短路与原 temp 路径**逐字节等价**、
-  不产生临时文件（**需要 §6 那个 core 补丁 + 同目录的 `*.bak-*` 基线**，缺了自动 skip）；
-* `tests/test_data_url_lru.py` —— LRU 命中/淘汰/只缓存 data: 引用（同样**需要 core 补丁**，
-  干净安装上会自动 skip，不算失败）；
-* `tests/test_plugin_hooks.py` —— 插件可 import、钩子幂等、不改入参、卸载还原；
-* `tests/test_files_api.py` —— Files API 试点：白名单硬跳过（HTTP 计数 0）/ 缓存命中
-  不重传 / 过期重传 / 上传失败回退 base64 / 并发只传一次 / multipart 里
-  `purpose=user_data`。
-
-> 干净安装（没打过 core 补丁）跑出来应该是「其余用例 OK + 上面这 2 个模块 skipped」，不是失败。
+自己写测试时按这个约定：`ASTRBOT_APP_PATH` 指向 `<ASTRBOT_DIR>\backend\app`，插件父目录与 AstrBot 根目录都进 `sys.path`（`main.py` 用的是相对 import，AstrBot 也是按包名加载的）。
 
 ## 9. Files API 试点（默认关闭）
 

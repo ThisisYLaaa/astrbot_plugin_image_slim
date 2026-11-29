@@ -11,7 +11,7 @@ desc: >-
   _prepare_chat_payload 上，chat-completions 与 responses 两条链路都覆盖；
   停用插件即还原原生行为。
 version: v1.0.0
-author: AstrBot User
+author: Leaked翼龙
 repo: "https://github.com/ThisisYLaaa/astrbot_plugin_image_slim"
 astrbot_version: ">=4.29.0"
 support_platforms:
